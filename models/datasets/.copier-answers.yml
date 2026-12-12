@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier
-_commit: 54b85b0
+_commit: 91ced10
 _src_path: https://github.com/oarepo/nrp-model-copier
 base_model: ccmm
 model_description: A generic dataset model

@@ -1,6 +1,9 @@
 # Changes here will be overwritten by Copier
-_commit: 440d99d
+_commit: f53fbe9
 _src_path: https://github.com/oarepo/nrp-app-copier
+admin_email: miroslav.simek@cesnet.cz
 languages: ''
-repository_description: Reference repository for building the oarepo-app package
-repository_human_name: OARepo reference repository
+repository_description: A reference repository with all features enabled, mainly for
+    testing
+repository_human_name: CESNET Reference Repository
+use_ccmm: true

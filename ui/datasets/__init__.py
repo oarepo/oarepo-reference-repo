@@ -1,34 +1,25 @@
-from oarepo_ui.resources import BabelComponent
-from oarepo_ui.resources.components import (
-    # AllowedCommunitiesComponent,
-    AllowedHtmlTagsComponent,
-    EmptyRecordAccessComponent,
-    FilesComponent,
-    FilesLockedComponent,
-    FilesQuotaAndTransferComponent,
-    RecordRestrictionComponent,
-    PermissionsComponent,
-)
-from oarepo_ui.resources.components.custom_fields import CustomFieldsComponent
-from oarepo_ui.resources.records.config import RecordsUIResourceConfig
-from oarepo_ui.resources.records.resource import RecordsUIResource
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from ccmm_invenio.ui.config import CCMMRecordsUIResourceConfig
+from ccmm_invenio.ui.resource import CCMMRecordsUIResource
 from oarepo_ui.utils import can_view_deposit_page
 from flask_menu import current_menu
 from invenio_i18n import lazy_gettext as _
 from oarepo_ui.overrides import UIComponent
 from oarepo_ui.overrides.components import UIComponentImportMode
 from oarepo_ui.proxies import current_oarepo_ui
-from oarepo_rdm.ui.components import (
-    CommunitiesMembershipsComponent,
-    RDMVocabularyOptionsComponent,
-)
 
-class DatasetsUIResourceConfig(RecordsUIResourceConfig):
+if TYPE_CHECKING:
+    from flask import Blueprint, Flask
+
+
+class DatasetsUIResourceConfig(CCMMRecordsUIResourceConfig):
     template_folder = "templates"
     url_prefix = "/datasets"
     blueprint_name = "datasets_ui"
     model_name = "datasets"
-
     search_component = UIComponent(
         "DatasetsResultsListItem",
         "@js/datasets/search/ResultsListItem",
@@ -36,36 +27,16 @@ class DatasetsUIResourceConfig(RecordsUIResourceConfig):
     )
 
     components = [
-        AllowedHtmlTagsComponent,
-        BabelComponent,
-        PermissionsComponent,
-        FilesComponent,
-        # AllowedCommunitiesComponent,
-        CustomFieldsComponent,
-        RecordRestrictionComponent,
-        EmptyRecordAccessComponent,
-        FilesLockedComponent,
-        FilesQuotaAndTransferComponent,
+        *CCMMRecordsUIResourceConfig.components,
     ]
-
-    try:
-        from oarepo_rdm.ui.components import (
-            CommunitiesMembershipsComponent,
-            RDMVocabularyOptionsComponent
-        )
-        components.append(RDMVocabularyOptionsComponent)
-        components.append(CommunitiesMembershipsComponent)
-    except ImportError:
-        pass
-    
 
     application_id = "datasets"
 
 
-class DatasetsUIResource(RecordsUIResource):
+class DatasetsUIResource(CCMMRecordsUIResource):
     pass
 
-def ui_overrides(app):
+def ui_overrides(_app: Flask) -> None:
     """Register UI overrides."""
     ui_resource_config = DatasetsUIResourceConfig()
 
@@ -80,26 +51,25 @@ def ui_overrides(app):
         )
 
 
-def init_menu(app):
+def init_menu(app: Flask) -> None:
     """Initialize menu before first request."""
     ui_resource_config = DatasetsUIResourceConfig()
 
     with app.app_context():
         current_menu.submenu("plus.create_datasets").register(
             f"{ui_resource_config.blueprint_name}.deposit_create",
-            _("New Datasets"),
+            _("Upload Datasets"),
+            icon="upload",
             order=1,
             visible_when=can_view_deposit_page,
         )
 
-def finalize_app(app):
-    """Finalize app"""
+def finalize_app(app: Flask) -> None:
+    """Finalize app."""
     init_menu(app)
     ui_overrides(app)
 
-def create_blueprint(app):
+def create_blueprint(_app: Flask) -> Blueprint:
     """Register blueprint for this resource."""
     blueprint = DatasetsUIResource(DatasetsUIResourceConfig()).as_blueprint()
     return blueprint
-
-# TODO: register init_menu to finalize_app similarly blueprints & webpack is registered
