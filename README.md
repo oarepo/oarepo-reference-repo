@@ -1,3 +1,3 @@
-# OARepo reference repository
+# CESNET Reference Repository
 
 TODO: Add project description here

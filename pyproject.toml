@@ -1,24 +1,31 @@
 [project]
 name = "oarepo-reference-repo"
 version = "1.0.0"
-description = "Reference repository for building the oarepo-app package"
+description = "A reference repository with all features enabled, mainly for testing"
 packages = []
 authors = []
+
 dependencies = [
-    "oarepo-app>=14.1.1,<14.2.0"
+   "oarepo[s3,rdm]>=14.2.1,<15.0.0",
+   # Optional oarepo-app extras that can be added to the list below:
+   #   antivirus        - antivirus scanning of uploaded files (oarepo-antivirus)
+   #   ark              - ARK persistent identifiers (oarepo-ark)
+   #   llm              - LLM-based metadata checks (oarepo-checks)
+   #   oaipmh-harvester - harvesting records from OAI-PMH sources (oarepo-oai-pmh-harvester)
+   "oarepo-app[ccmm,production,llm,ark,antivirus]>=8.0.0,<9.0.0",
 ]
 requires-python = ">=3.14,<3.15"
+
+[project.optional-dependencies]
+# installed automatically by ./run.sh for local development
+dev = [
+   "flask-debugtoolbar",
+]
 
 [project.entry-points."invenio_assets.webpack"]
 i18n = "i18n.webpack:theme"
 components = "ui.components.webpack:theme"
 ui_datasets = "ui.datasets.webpack:theme"
-
-[project.entry-points."invenio_i18n.translations"]
-translations = "i18n"
-
-[project.entry-points."invenio_db.alembic"]
-repository = "common:alembic"
 
 [project.entry-points."invenio_base.blueprints"]
 ui_datasets = "ui.datasets:create_blueprint"
@@ -26,17 +33,12 @@ ui_datasets = "ui.datasets:create_blueprint"
 [project.entry-points."invenio_base.finalize_app"]
 ui_datasets = "ui.datasets:finalize_app"
 
+[project.entry-points."invenio_db.alembic"]
+oarepo_reference_repo = "common:alembic"
 [tool.uv.build-backend]
 module-root = ""
-module-name = [
-    "common",
-    "i18n",
-    "ui",
-    "datasets",
-]
+module-name = ["common", "i18n", "ui", "models"]
 
 [build-system]
-requires = [
-    "uv_build>=0.8.7,<0.9.0",
-]
+requires = ["uv_build>=0.8.7,<0.9.0"]
 build-backend = "uv_build"
