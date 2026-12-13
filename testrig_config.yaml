@@ -1,0 +1,60 @@
+# invenio-testrig configuration for testing oarepo-* and ccmm-* packages
+# against the oarepo-reference-repo (v14.0) dependency graph.
+#
+# Usage:
+#   invenio-testrig github --config-file testrig_config.yaml
+#   invenio-testrig setup --config testrig_config.yaml ...
+
+name: OARepo reference repository v14.0
+
+# Test the exact versions locked in the seed repository's uv.lock,
+# not the default branches (which already target InvenioRDM 15).
+patch_mode: pinned
+
+# oarepo (+rdm builds), patched invenio packages and invenio-cli live in the
+# CESNET GitLab PyPI registry, not on public PyPI. Passed to every uv call
+# testrig makes; same value ./run.sh uses.
+env:
+  UV_EXTRA_INDEX_URL: https://gitlab.cesnet.cz/api/v4/projects/1408/packages/pypi/simple
+  PIP_EXTRA_INDEX_URL: https://gitlab.cesnet.cz/api/v4/projects/1408/packages/pypi/simple
+
+github:
+  # ccmm-* packages live in the NRP-CZ organization
+  - org: "NRP-CZ"
+    include:
+      - "ccmm-.*"
+    install:
+      - ./run.sh
+      - venv
+    test:
+      - ./run.sh
+      - test
+    extras:
+      - tests
+
+  - org: "oarepo"
+    include:
+      - "oarepo-.*"
+    exclude:
+      # the seed repository itself
+      - "oarepo-reference-repo"
+      # type stubs only, no test suite
+      - "oarepo-invenio-typing-stubs"
+    install:
+      - ./run.sh
+      - venv
+    test:
+      - ./run.sh
+      - test
+    extras:
+      - tests
+
+seed_repository:
+  git: oarepo/oarepo-reference-repo@v14.0
+  install:
+    - ./run.sh
+    - install
+  e2e:
+  test: []
+
+test_timeout: 90

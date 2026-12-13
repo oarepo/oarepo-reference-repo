@@ -397,3 +397,7 @@ ty.toml
 .nrp
 .claude
 .runner*
+
+/pnpm-lock.yaml
+/package.json
+/uv.lock
