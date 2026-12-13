@@ -12,7 +12,7 @@ dependencies = [
    #   ark              - ARK persistent identifiers (oarepo-ark)
    #   llm              - LLM-based metadata checks (oarepo-checks)
    #   oaipmh-harvester - harvesting records from OAI-PMH sources (oarepo-oai-pmh-harvester)
-   "oarepo-app[ccmm,production,llm,ark,antivirus]>=8.0.0,<9.0.0",
+   "oarepo-app[ccmm-development,development,llm-development,ark-development,antivirus-development]>=8.0.0,<9.0.0",
 ]
 requires-python = ">=3.14,<3.15"
 
