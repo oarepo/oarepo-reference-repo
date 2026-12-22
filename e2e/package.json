@@ -1,0 +1,37 @@
+{
+  "name": "oarepo-reference-repo-e2e",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prettier": "prettier --check \"{src,tests,scripts}/**/*.{ts,js,json,md}\"",
+    "prettier:fix": "prettier --write \"{src,tests,scripts}/**/*.{ts,js,json,md}\"",
+    "build-translations": "invenio-e2e-build-translations",
+    "validate-translations": "invenio-e2e-validate-translations"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "ts-deepmerge": "^8.0.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "module-alias": "^2.3.5",
+    "@inveniosoftware/invenio-e2e": "workspace:*"
+  },
+  "optionalDependencies": {
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsdoc": "^65.8.8",
+    "typescript-eslint": "^8.76.0",
+    "prettier": "^3.10.3"
+  },
+  "_moduleAliases": {
+    "@collected-translations": "./translations"
+  }
+}
