@@ -56,7 +56,10 @@ for (const model of models) {
     recordLandingPageTests(test);
     recordsCrudTests(test);
     recordSharingTests(test);
-    recordLandingExtrasTests(test);
+    // oarepo v14 names the exports dcat and jsonld (maintrunk: dcat-ap, json-ld)
+    recordLandingExtrasTests(test, {
+      exportFormats: ["dcat", "jsonld", "json", "datacite-json"],
+    });
     recordAccessTests(test);
     errorPagesTests(test);
   });

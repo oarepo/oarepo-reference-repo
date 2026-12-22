@@ -12,7 +12,7 @@ import {
   type Identifier,
   switchUser,
 } from "@inveniosoftware/invenio-e2e";
-import { expect, Request, test } from "@playwright/test";
+import { expect, type Locator, Request, test } from "@playwright/test";
 import type { CcmmRecordForm, GeoLocation, RelatedResource } from "../ccmm";
 
 /** Tabs of the deposit form that the bundled tests use. */
@@ -152,7 +152,24 @@ export class OarepoDepositPage extends DepositPage {
 
   async fillPublicationDate(date?: string): Promise<void> {
     await this.openTab("general-information");
-    await super.fillPublicationDate(date);
+    const input = this.page.locator(this.locators.uploadPage.publicationDateField);
+    if (await input.isEditable()) await super.fillPublicationDate(date);
+    else await this.pickToday(input, date);
+  }
+
+  /**
+   * oarepo v14: the date inputs are read-only, a date is picked in the calendar.
+   * ponytail: only today's date; navigate the month/year dropdowns if another is needed
+   * @param input The date input.
+   * @param date The date wanted, today when not given.
+   */
+  private async pickToday(input: Locator, date?: string): Promise<void> {
+    const today = new Date().toISOString().slice(0, 10);
+    if (date && date !== today)
+      throw new Error(`read-only date input: only today (${today}) can be picked`);
+    await input.click();
+    await this.page.locator(".react-datepicker__day--today").click();
+    await expect(input).not.toHaveValue("");
   }
 
   async fillDescription(text: string): Promise<void> {
@@ -180,7 +197,20 @@ export class OarepoDepositPage extends DepositPage {
     entry: DateEntry & { description?: string },
   ): Promise<void> {
     await this.openTab("general-information");
-    await super.addDate(index, entry);
+    const path = `metadata.dates.${index}`;
+    await this.addRow("metadata.dates", "Add date", `${path}.date`);
+    const input = this.page.locator(this.locators.uploadPage.input(`${path}.date`));
+    if (await input.isEditable()) await super.addDate(index, entry);
+    else {
+      // v14 starts in Range mode: switch to Single first
+      await this.page
+        .locator(".ui.datepicker.field", { has: input })
+        .locator(".ui.buttons > .button")
+        .first()
+        .click();
+      await this.pickToday(input, entry.date);
+      await this.selectOption(this.locators.uploadPage.dropdown(`${path}.type`), entry.type);
+    }
     if (entry.description)
       await this.fillField(
         `metadata.dates.${index}.description`,

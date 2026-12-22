@@ -24,6 +24,20 @@ export default defineConfig({
     // guest access requests are not supported by oarepo (the email confirmation fails
     // with 500, FieldPermissionError: secret_link_expiration), see oarepo.md
     "Request access as a guest",
+    // oarepo v14 (oarepo-workflows 9, oarepo-config 3.1): no way to delete a published
+    // record, not even the admin (published: Disable(), no delete_published_record
+    // request); maintrunk has both
+    "Tombstone of a deleted record",
+    "check tombstone details",
+    // oarepo v14: the access request form posts consent_to_share_personal_data, email
+    // and full_name, which the request's payload schema rejects (400)
+    "Request access as a user",
+    // oarepo v14 community permissions (oarepo-config 3.1): owners can't delete the
+    // community (can_update), members can't leave or change their own visibility and
+    // only owners and curators search public members; maintrunk matches InvenioRDM
+    "Leave Community",
+    "Delete community",
+    "Member visibility",
   ),
   /* Run tests in parallel. Tests use stored sessions and their own data, so they
      do not interfere; suites that must run in order configure it themselves. */
