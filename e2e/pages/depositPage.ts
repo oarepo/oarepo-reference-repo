@@ -152,7 +152,9 @@ export class OarepoDepositPage extends DepositPage {
 
   async fillPublicationDate(date?: string): Promise<void> {
     await this.openTab("general-information");
-    const input = this.page.locator(this.locators.uploadPage.publicationDateField);
+    const input = this.page.locator(
+      this.locators.uploadPage.publicationDateField,
+    );
     if (await input.isEditable()) await super.fillPublicationDate(date);
     else await this.pickToday(input, date);
   }
@@ -166,7 +168,9 @@ export class OarepoDepositPage extends DepositPage {
   private async pickToday(input: Locator, date?: string): Promise<void> {
     const today = new Date().toISOString().slice(0, 10);
     if (date && date !== today)
-      throw new Error(`read-only date input: only today (${today}) can be picked`);
+      throw new Error(
+        `read-only date input: only today (${today}) can be picked`,
+      );
     await input.click();
     await this.page.locator(".react-datepicker__day--today").click();
     await expect(input).not.toHaveValue("");
@@ -199,7 +203,9 @@ export class OarepoDepositPage extends DepositPage {
     await this.openTab("general-information");
     const path = `metadata.dates.${index}`;
     await this.addRow("metadata.dates", "Add date", `${path}.date`);
-    const input = this.page.locator(this.locators.uploadPage.input(`${path}.date`));
+    const input = this.page.locator(
+      this.locators.uploadPage.input(`${path}.date`),
+    );
     if (await input.isEditable()) await super.addDate(index, entry);
     else {
       // v14 starts in Range mode: switch to Single first
@@ -209,7 +215,10 @@ export class OarepoDepositPage extends DepositPage {
         .first()
         .click();
       await this.pickToday(input, entry.date);
-      await this.selectOption(this.locators.uploadPage.dropdown(`${path}.type`), entry.type);
+      await this.selectOption(
+        this.locators.uploadPage.dropdown(`${path}.type`),
+        entry.type,
+      );
     }
     if (entry.description)
       await this.fillField(
