@@ -18,6 +18,8 @@ const fullRecord: CcmmRecordForm = {
   dates: [
     {
       ...defaultDepositionData.fullRecord.dates[0],
+      // oarepo v14 picks dates in the calendar: today is the one it can pick
+      date: new Date().toISOString().slice(0, 10),
       description: "E2E date description",
     },
   ],
