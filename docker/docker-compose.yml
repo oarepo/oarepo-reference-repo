@@ -70,7 +70,10 @@ services:
       - "${INVENIO_S3_HOST}:${INVENIO_S3_PORT1}:9001"
   s3-init:
     # RustFS does not create buckets on its own and "invenio s3 create-bucket" is missing in
-    # invenio-s3 < 6, so create the "default" bucket of the default files location here (idempotent)
+    # invenio-s3 < 6, so create the "default" bucket of the default files location here
+    # (idempotent). Then allow CORS on it: multipart uploads go from the browser straight to
+    # S3 (pre-signed part URLs); without CORS the browser blocks them and the upload is
+    # never committed
     image: rustfs/rustfs:1.0.0
     restart: "no"
     depends_on:
@@ -84,4 +87,8 @@ services:
       - -c
       - >-
         curl -sf --aws-sigv4 "aws:amz:us-east-1:s3" --user "$$S3_ACCESS_KEY:$$S3_SECRET_KEY"
-        -X PUT http://s3:9000/default -o /dev/null && echo "bucket default ready"
+        -X PUT http://s3:9000/default -o /dev/null && echo "bucket default ready" &&
+        curl -sf --aws-sigv4 "aws:amz:us-east-1:s3" --user "$$S3_ACCESS_KEY:$$S3_SECRET_KEY"
+        -X PUT "http://s3:9000/default?cors" -H "Content-Type: application/xml" -o /dev/null
+        --data '<CORSConfiguration><CORSRule><AllowedOrigin>*</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod><AllowedMethod>POST</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader></CORSRule></CORSConfiguration>'
+        && echo "bucket default CORS set"
